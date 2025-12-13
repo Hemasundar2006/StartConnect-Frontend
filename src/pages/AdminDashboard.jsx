@@ -34,11 +34,26 @@ const AdminDashboard = () => {
   const fetchStartups = async () => {
     setLoading(true);
     try {
-      const params = { ...filters, search: searchTerm };
+      // Build params object with only valid query parameters
+      const params = {
+        page: filters.page || 1,
+        limit: filters.limit || 10,
+        ...(searchTerm && { search: searchTerm }),
+        ...(filters.stage && { stage: filters.stage }),
+        ...(filters.fundingStage && { fundingStage: filters.fundingStage }),
+        ...(filters.isVerified !== undefined && filters.isVerified !== '' && { isVerified: filters.isVerified })
+      };
+      
       const res = await adminApi.getAllStartups(params);
-      setStartups(res.data.startups || res.data);
+      // Handle both response formats: { startups: [...] } or [...]
+      setStartups(res.data?.startups || res.data || []);
     } catch (err) {
-      console.error(err);
+      console.error('Error fetching startups:', err);
+      setStartups([]);
+      // Optionally show user-friendly error message
+      if (err.response?.data?.message) {
+        console.error('Error message:', err.response.data.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -47,9 +62,14 @@ const AdminDashboard = () => {
   const fetchStatistics = async () => {
     try {
       const res = await adminApi.getStartupStatistics();
-      setStatistics(res.data);
+      setStatistics(res.data || null);
     } catch (err) {
-      console.error(err);
+      console.error('Error fetching statistics:', err);
+      setStatistics(null);
+      // Handle error gracefully - statistics are not critical
+      if (err.response?.data?.message) {
+        console.error('Error message:', err.response.data.message);
+      }
     }
   };
 

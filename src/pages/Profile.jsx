@@ -1,8 +1,24 @@
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { User as UserIcon, BadgeCheck } from 'lucide-react';
 
 const Profile = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Redirect students to student profile page
+    if (user?.role === 'Student') {
+      navigate('/student/profile');
+      return;
+    }
+    // Redirect startups to startup profile page
+    if (user?.role === 'Startup') {
+      navigate('/startup/profile');
+      return;
+    }
+  }, [user, navigate]);
 
   if (!user) return <div style={{ textAlign: 'center', padding: '5rem' }}>Loading profile...</div>;
 

@@ -1,30 +1,103 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { startupApi } from '../api/endpoints';
-import { Plus, Users, Send, Settings } from 'lucide-react';
+import { Plus, Users, Send, Settings, Image as ImageIcon, X, Upload } from 'lucide-react';
 
 const StartupDashboard = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('post');
+  const fileInputRef = useRef(null);
   
   // Post State
   const [postData, setPostData] = useState({ title: '', content: '', tags: '' });
+  const [selectedImages, setSelectedImages] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
+  const [uploading, setUploading] = useState(false);
   
   // Invite State
   const [inviteEmail, setInviteEmail] = useState('');
 
+  const handleImageSelect = (e) => {
+    const files = Array.from(e.target.files);
+    
+    // Validate file count (max 5)
+    if (selectedImages.length + files.length > 5) {
+      alert('You can only upload up to 5 images per post');
+      return;
+    }
+    
+    // Validate file types and sizes
+    const validFiles = files.filter(file => {
+      const isValidType = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'].includes(file.type);
+      const isValidSize = file.size <= 5 * 1024 * 1024; // 5MB
+      
+      if (!isValidType) {
+        alert(`${file.name} is not a valid image type. Please use JPEG, PNG, GIF, or WebP.`);
+        return false;
+      }
+      if (!isValidSize) {
+        alert(`${file.name} is too large. Maximum size is 5MB.`);
+        return false;
+      }
+      return true;
+    });
+    
+    if (validFiles.length === 0) return;
+    
+    // Add to selected images
+    setSelectedImages(prev => [...prev, ...validFiles]);
+    
+    // Create previews
+    validFiles.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews(prev => [...prev, { file, preview: reader.result }]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleCreatePost = async (e) => {
     e.preventDefault();
+    setUploading(true);
+    
     try {
-      await startupApi.createPost({
-        ...postData,
-        tags: postData.tags.split(',').map(t => t.trim())
+      // Create FormData
+      const formData = new FormData();
+      formData.append('title', postData.title);
+      formData.append('content', postData.content);
+      
+      // Handle tags
+      if (postData.tags.trim()) {
+        const tagsArray = postData.tags.split(',').map(t => t.trim()).filter(t => t);
+        formData.append('tags', JSON.stringify(tagsArray));
+      }
+      
+      // Append images
+      selectedImages.forEach((image, index) => {
+        formData.append('images', image);
       });
-      alert('Post created successfully!');
+      
+      await startupApi.createPost(formData);
+      alert('Post created successfully! It will be reviewed by an admin.');
+      
+      // Reset form
       setPostData({ title: '', content: '', tags: '' });
+      setSelectedImages([]);
+      setImagePreviews([]);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     } catch (err) {
       console.error(err);
-      alert('Error creating post');
+      alert(err.response?.data?.message || 'Error creating post');
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -73,17 +146,107 @@ const StartupDashboard = () => {
             <form onSubmit={handleCreatePost}>
                <div className="input-group">
                  <label>Title</label>
-                 <input value={postData.title} onChange={e => setPostData({...postData, title: e.target.value})} required placeholder="e.g. Seeking Frontend Interns" />
+                 <input 
+                   value={postData.title} 
+                   onChange={e => setPostData({...postData, title: e.target.value})} 
+                   required 
+                   placeholder="e.g. Seeking Frontend Interns" 
+                   disabled={uploading}
+                 />
                </div>
                <div className="input-group">
                  <label>Description</label>
-                 <textarea value={postData.content} onChange={e => setPostData({...postData, content: e.target.value})} required rows={5} placeholder="Describe the role or update..." />
+                 <textarea 
+                   value={postData.content} 
+                   onChange={e => setPostData({...postData, content: e.target.value})} 
+                   required 
+                   rows={5} 
+                   placeholder="Describe the role or update..." 
+                   disabled={uploading}
+                 />
                </div>
                <div className="input-group">
                  <label>Tags (comma separated)</label>
-                 <input value={postData.tags} onChange={e => setPostData({...postData, tags: e.target.value})} placeholder="Internship, React, Remote" />
+                 <input 
+                   value={postData.tags} 
+                   onChange={e => setPostData({...postData, tags: e.target.value})} 
+                   placeholder="Internship, React, Remote" 
+                   disabled={uploading}
+                 />
                </div>
-               <button type="submit" className="btn btn-primary"><Send size={16} /> Publish Post</button>
+               
+               {/* Image Upload Section */}
+               <div className="input-group">
+                 <label>Images (Optional, max 5 images, 5MB each)</label>
+                 <div style={{ 
+                   border: '2px dashed var(--glass-border)', 
+                   borderRadius: 'var(--radius-md)',
+                   padding: '1.5rem',
+                   textAlign: 'center',
+                   cursor: 'pointer',
+                   transition: 'all 0.3s ease',
+                   background: selectedImages.length > 0 ? 'rgba(245, 201, 88, 0.05)' : 'transparent'
+                 }}
+                 onClick={() => !uploading && fileInputRef.current?.click()}
+                 onMouseEnter={(e) => e.currentTarget.style.borderColor = 'var(--primary)'}
+                 onMouseLeave={(e) => e.currentTarget.style.borderColor = 'var(--glass-border)'}
+                 >
+                   <input
+                     ref={fileInputRef}
+                     type="file"
+                     accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                     multiple
+                     onChange={handleImageSelect}
+                     style={{ display: 'none' }}
+                     disabled={uploading || selectedImages.length >= 5}
+                   />
+                   <Upload size={32} color="var(--primary)" style={{ marginBottom: '0.5rem' }} />
+                   <p style={{ color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
+                     Click to upload images or drag and drop
+                   </p>
+                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                     {selectedImages.length}/5 images selected • JPEG, PNG, GIF, WebP • Max 5MB each
+                   </p>
+                 </div>
+                 
+                 {/* Image Previews */}
+                 {imagePreviews.length > 0 && (
+                   <div className="image-preview-grid">
+                     {imagePreviews.map((preview, index) => (
+                       <div key={index} className="image-preview-item">
+                         <img 
+                           src={preview.preview} 
+                           alt={`Preview ${index + 1}`}
+                         />
+                         <button
+                           type="button"
+                           onClick={() => removeImage(index)}
+                           className="image-preview-remove"
+                           aria-label="Remove image"
+                         >
+                           <X size={16} />
+                         </button>
+                         <div className="image-preview-size">
+                           {(selectedImages[index].size / 1024 / 1024).toFixed(2)} MB
+                         </div>
+                       </div>
+                     ))}
+                   </div>
+                 )}
+               </div>
+               
+               <button 
+                 type="submit" 
+                 className="btn btn-primary" 
+                 disabled={uploading}
+                 style={{ opacity: uploading ? 0.6 : 1 }}
+               >
+                 {uploading ? (
+                   <>Uploading...</>
+                 ) : (
+                   <><Send size={16} /> Publish Post</>
+                 )}
+               </button>
             </form>
           </div>
         ) : (

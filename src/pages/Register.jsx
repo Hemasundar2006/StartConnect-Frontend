@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { authApi } from '../api/endpoints';
 
 const Register = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
+    email: searchParams.get('email') || '',
     password: '',
     role: 'Student', // Default to Student
     companyName: '',
@@ -45,6 +46,20 @@ const Register = () => {
       }
       
       await authApi.register(payload);
+      
+      // If user came from invitation (has email param), store it for later
+      const emailParam = searchParams.get('email');
+      if (emailParam) {
+        // Store email in localStorage to show message on login page
+        localStorage.setItem('invitationEmail', emailParam);
+      }
+      
+      // Store registration success message
+      localStorage.setItem('registrationSuccess', JSON.stringify({
+        email: formData.email,
+        role: formData.role
+      }));
+      
       navigate('/login');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');

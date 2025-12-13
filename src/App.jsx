@@ -9,9 +9,13 @@ import Feed from './pages/Feed';
 import StartupDashboard from './pages/StartupDashboard';
 import StartupProfile from './pages/StartupProfile';
 import StudentDashboard from './pages/StudentDashboard';
+import StudentProfile from './pages/StudentProfile';
+import StudentView from './pages/StudentView';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
 import CompanyDisplay from './pages/CompanyDisplay';
+import AcceptInvitation from './pages/AcceptInvitation';
+import VerifyEmail from './pages/VerifyEmail';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import About from './pages/About';
@@ -30,16 +34,20 @@ const App = () => {
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="company/:id" element={<CompanyDisplay />} />
+            <Route path="accept-invitation" element={<AcceptInvitation />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
             
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
               <Route path="feed" element={<Feed />} />
               <Route path="profile" element={<Profile />} />
+              <Route path="students/:id" element={<StudentView />} />
             </Route>
 
             {/* Role Specific */}
             <Route element={<ProtectedRoute roles={['Student']} />}>
               <Route path="student" element={<StudentDashboard />} />
+              <Route path="student/profile" element={<StudentProfile />} />
             </Route>
             
             <Route element={<ProtectedRoute roles={['Startup']} />}>

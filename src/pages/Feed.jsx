@@ -63,7 +63,30 @@ const Feed = () => {
                     ))}
                  </div>
               </div>
-              <p style={{ lineHeight: '1.6', color: '#e2e8f0', whiteSpace: 'pre-wrap' }}>{post.content}</p>
+              <p style={{ lineHeight: '1.6', color: '#e2e8f0', whiteSpace: 'pre-wrap', marginBottom: post.images?.length > 0 ? '1rem' : '0' }}>{post.content}</p>
+              
+              {/* Display Images */}
+              {post.images && post.images.length > 0 && (
+                <div className={`post-image-gallery ${post.images.length === 1 ? 'single-image' : 'multiple-images'}`}>
+                  {post.images.map((image, imgIndex) => {
+                    // Handle relative URLs - construct full URL if needed
+                    const imageUrl = image.url?.startsWith('http') 
+                      ? image.url 
+                      : `https://startconnect-backend.onrender.com${image.url}`;
+                    
+                    return (
+                      <div key={imgIndex} className="post-image">
+                        <img 
+                          src={imageUrl} 
+                          alt={`Post image ${imgIndex + 1}`}
+                          onClick={() => window.open(imageUrl, '_blank')}
+                          loading="lazy"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ))}
           {posts.length === 0 && (
