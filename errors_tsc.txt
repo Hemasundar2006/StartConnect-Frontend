@@ -1,0 +1,10 @@
+﻿src/api/endpoints.ts(2,10): error TS1484: 'User' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/api/endpoints.ts(2,16): error TS1484: 'Post' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/api/endpoints.ts(2,22): error TS1484: 'StartupProfile' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/App.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/components/Layout.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/context/AuthContext.tsx(2,10): error TS1484: 'User' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/pages/AdminDashboard.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/AdminDashboard.tsx(3,10): error TS1484: 'Post' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/pages/Feed.tsx(3,10): error TS1484: 'Post' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/pages/Profile.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
