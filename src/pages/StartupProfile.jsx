@@ -67,7 +67,33 @@ const StartupProfile = () => {
       });
     } catch (err) {
       console.error(err);
-      alert('Failed to load profile');
+      const errorData = err.response?.data || {};
+      const errorCode = errorData.code;
+      
+      // Handle 404 - profile doesn't exist yet, allow user to create one
+      if (err.response?.status === 404) {
+        // Profile doesn't exist yet, that's okay - user can create it
+        setProfile(null);
+        
+        // Show helpful message if there's a suggestion
+        if (errorData.suggestion) {
+          console.warn('Profile not found:', errorData.suggestion);
+        }
+      } else if (err.response?.status === 403) {
+        if (errorCode === 'INVALID_ROLE') {
+          alert('You are not authorized to access this page. Only Startup users can manage startup profiles.');
+        } else {
+          alert(errorData.message || 'You do not have permission to access this profile.');
+        }
+      } else {
+        const errorMessage = errorData.message || 'Failed to load profile';
+        // Show suggestion if available
+        if (errorData.suggestion) {
+          alert(`${errorMessage}\n\n${errorData.suggestion}`);
+        } else {
+          alert(errorMessage);
+        }
+      }
     } finally {
       setLoading(false);
     }

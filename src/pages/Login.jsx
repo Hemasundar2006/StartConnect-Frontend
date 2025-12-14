@@ -35,6 +35,7 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log('Login form submitted', formData);
     try {
       const response = await authApi.login(formData);
       await login(response.data.token);

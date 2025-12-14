@@ -16,6 +16,8 @@ import Profile from './pages/Profile';
 import CompanyDisplay from './pages/CompanyDisplay';
 import AcceptInvitation from './pages/AcceptInvitation';
 import VerifyEmail from './pages/VerifyEmail';
+import WelcomeEmailPreview from './pages/WelcomeEmailPreview';
+import InvitationEmailPreview from './pages/InvitationEmailPreview';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import About from './pages/About';
@@ -36,6 +38,8 @@ const App = () => {
             <Route path="company/:id" element={<CompanyDisplay />} />
             <Route path="accept-invitation" element={<AcceptInvitation />} />
             <Route path="verify-email" element={<VerifyEmail />} />
+            <Route path="email-preview/welcome" element={<WelcomeEmailPreview />} />
+            <Route path="email-preview/invitation" element={<InvitationEmailPreview />} />
             
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>

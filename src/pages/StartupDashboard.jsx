@@ -64,6 +64,7 @@ const StartupDashboard = () => {
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
+    console.log('Create post form submitted', postData);
     setUploading(true);
     
     try {
@@ -95,7 +96,34 @@ const StartupDashboard = () => {
       }
     } catch (err) {
       console.error(err);
-      alert(err.response?.data?.message || 'Error creating post');
+      const errorData = err.response?.data || {};
+      const errorCode = errorData.code;
+      let errorMessage = 'Error creating post';
+      
+      if (err.response?.status === 400) {
+        if (errorCode === 'VALIDATION_ERROR' || errorCode === 'MISSING_FIELDS') {
+          errorMessage = errorData.message || 'Invalid post data. Please check all required fields.';
+        } else {
+          errorMessage = errorData.message || 'Invalid post data. Please check all fields.';
+        }
+      } else if (err.response?.status === 401) {
+        errorMessage = 'Please log in to create posts.';
+      } else if (err.response?.status === 403) {
+        if (errorCode === 'NO_STARTUP_PROFILE') {
+          errorMessage = 'Startup profile not found. Please complete your startup registration first by visiting your profile page.';
+        } else {
+          errorMessage = errorData.message || 'You do not have permission to create posts.';
+        }
+      } else if (err.response?.status === 500) {
+        errorMessage = errorData.message || 'Server error. Please try again later or contact support.';
+        if (errorData.suggestion) {
+          errorMessage += `\n\n${errorData.suggestion}`;
+        }
+      } else {
+        errorMessage = errorData.message || 'Failed to create post. Please try again.';
+      }
+      
+      alert(errorMessage);
     } finally {
       setUploading(false);
     }
@@ -103,13 +131,34 @@ const StartupDashboard = () => {
 
   const handleInvite = async (e) => {
     e.preventDefault();
+    console.log('Invite form submitted', inviteEmail);
     try {
       await startupApi.inviteMember(inviteEmail);
-      alert('Invite sent!');
+      alert('Invitation sent successfully!');
       setInviteEmail('');
     } catch (err) {
       console.error(err);
-      alert('Error sending invite');
+      const errorData = err.response?.data || {};
+      const errorCode = errorData.code;
+      let errorMessage = 'Error sending invitation';
+      
+      if (err.response?.status === 403) {
+        if (errorCode === 'NO_STARTUP_PROFILE') {
+          errorMessage = 'Startup profile not found. Please complete your startup registration first. You can do this by visiting your profile page.';
+        } else if (errorCode === 'NOT_TEAM_LEADER') {
+          errorMessage = 'You are not a team leader. The team may not have been created during registration. Please contact support or try registering again.';
+        } else {
+          errorMessage = errorData.message || 'You do not have permission to invite members. Only startup leaders can send invitations.';
+        }
+      } else if (err.response?.status === 400) {
+        errorMessage = errorData.message || 'Invalid email address. Please check and try again.';
+      } else if (err.response?.status === 404) {
+        errorMessage = errorData.message || 'Startup profile not found. Please complete your profile first.';
+      } else {
+        errorMessage = errorData.message || 'Failed to send invitation. Please try again.';
+      }
+      
+      alert(errorMessage);
     }
   };
 

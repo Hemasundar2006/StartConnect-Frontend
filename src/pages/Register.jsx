@@ -21,6 +21,7 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log('Register form submitted', formData);
     try {
       // Prepare payload based on role
       let payload;
@@ -62,7 +63,33 @@ const Register = () => {
       
       navigate('/login');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      const errorData = err.response?.data || {};
+      const errorCode = errorData.code;
+      let errorMessage = errorData.message || errorData.error || 'Registration failed';
+      
+      // Show more detailed error messages based on status and error codes
+      if (err.response?.status === 400) {
+        if (errorCode === 'VALIDATION_ERROR') {
+          errorMessage = errorData.message || 'Invalid registration data. Please check all fields and try again.';
+        } else if (errorCode === 'MISSING_FIELDS') {
+          errorMessage = errorData.message || 'Required fields are missing. Please fill in all required information.';
+        } else {
+          errorMessage = errorMessage || 'Invalid registration data. Please check all fields and try again.';
+        }
+      } else if (err.response?.status === 409) {
+        errorMessage = errorMessage || 'An account with this email already exists. Please login instead.';
+      } else if (err.response?.status === 500) {
+        errorMessage = 'Server error during registration. This may indicate an issue with profile or team creation. Please contact support.';
+      } else {
+        errorMessage = errorMessage || 'Registration failed. Please try again later.';
+      }
+      
+      // Add suggestion if available
+      if (errorData.suggestion) {
+        errorMessage += `\n\n${errorData.suggestion}`;
+      }
+      
+      setError(errorMessage);
     }
   };
 
