@@ -80,3 +80,41 @@ export const adminApi = {
     getStartupDetails: (id) => client.get(`/admin/startups/${id}`),
     updateVerification: (id, data) => client.put(`/admin/startups/${id}/verify`, data),
 };
+
+// Chat API - Uses localhost:5000 (different from main API)
+// Note: These use fetch directly in useTeamChat hook, but included here for reference
+export const chatApi = {
+    // Get chat history for a team
+    getChatHistory: (teamId, baseUrl = 'http://localhost:5000') => {
+        const token = localStorage.getItem('token');
+        return fetch(`${baseUrl}/api/chat/${teamId}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        }).then(res => res.json());
+    },
+    
+    // Delete a message
+    deleteMessage: (messageId, baseUrl = 'http://localhost:5000') => {
+        const token = localStorage.getItem('token');
+        return fetch(`${baseUrl}/api/chat/message/${messageId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+            },
+        }).then(res => res.json());
+    },
+    
+    // Mark messages as read
+    markAsRead: (teamId, messageIds, baseUrl = 'http://localhost:5000') => {
+        const token = localStorage.getItem('token');
+        return fetch(`${baseUrl}/api/chat/${teamId}/read`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ messageIds }),
+        }).then(res => res.json());
+    },
+};

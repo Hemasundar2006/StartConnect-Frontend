@@ -18,6 +18,7 @@ import AcceptInvitation from './pages/AcceptInvitation';
 import VerifyEmail from './pages/VerifyEmail';
 import WelcomeEmailPreview from './pages/WelcomeEmailPreview';
 import InvitationEmailPreview from './pages/InvitationEmailPreview';
+import TeamChatPage from './pages/TeamChatPage';
 import Home from './pages/Home';
 import Services from './pages/Services';
 import About from './pages/About';
@@ -46,6 +47,7 @@ const App = () => {
               <Route path="feed" element={<Feed />} />
               <Route path="profile" element={<Profile />} />
               <Route path="students/:id" element={<StudentView />} />
+              <Route path="team-chat/:teamId?" element={<TeamChatPage />} />
             </Route>
 
             {/* Role Specific */}
